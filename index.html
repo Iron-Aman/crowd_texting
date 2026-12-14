@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#000000" />
+    <meta
+      name="description"
+      content="CrowdText — Instant high-contrast fullscreen message display for noisy places."
+    />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta
+      name="apple-mobile-web-app-status-bar-style"
+      content="black-translucent"
+    />
+    <link rel="apple-touch-icon" href="./icons/icon-180.png" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="module" src="./js/app.js"></script>
+    <title>CrowdText</title>
+  </head>
+  <body>
+    <div id="update-banner" class="update-banner" role="status" hidden>
+      <span class="update-banner__text">A new version of CrowdText is ready.</span>
+      <button id="btn-update" class="btn btn--update" type="button">
+        Update
+      </button>
+    </div>
+
+    <main id="composer-view" class="composer">
+      <header class="composer__header">
+        <h1 class="composer__title">CrowdText</h1>
+      </header>
+
+      <section class="composer__editor" aria-label="Message">
+        <label class="sr-only" for="message-input">Message to display</label>
+        <textarea
+          id="message-input"
+          class="composer__textarea"
+          rows="4"
+          placeholder="Type your message…"
+          autocomplete="off"
+          autocorrect="on"
+          spellcheck="true"
+        ></textarea>
+
+        <div class="composer__actions">
+          <button id="btn-clear" class="btn btn--secondary" type="button">
+            Clear
+          </button>
+          <button id="btn-display" class="btn btn--primary" type="button">
+            Display
+          </button>
+        </div>
+      </section>
+
+      <section class="composer__section" aria-label="Color presets">
+        <div class="section-header">
+          <span class="section-label">Presets</span>
+        </div>
+        <div
+          id="preset-list"
+          class="preset-list"
+          role="radiogroup"
+          aria-label="High-contrast color presets"
+        >
+          <button
+            type="button"
+            class="preset-swatch"
+            data-preset-id="yellow-black"
+            role="radio"
+            aria-checked="true"
+            aria-label="Signal Yellow"
+            style="--swatch-bg: #000000; --swatch-fg: #ffe600"
+          >
+            Aa
+          </button>
+          <button
+            type="button"
+            class="preset-swatch"
+            data-preset-id="white-black"
+            role="radio"
+            aria-checked="false"
+            aria-label="Crisp White"
+            style="--swatch-bg: #000000; --swatch-fg: #ffffff"
+          >
+            Aa
+          </button>
+          <button
+            type="button"
+            class="preset-swatch"
+            data-preset-id="black-white"
+            role="radio"
+            aria-checked="false"
+            aria-label="Daylight Paper"
+            style="--swatch-bg: #ffffff; --swatch-fg: #000000"
+          >
+            Aa
+          </button>
+          <button
+            type="button"
+            class="preset-swatch"
+            data-preset-id="green-black"
+            role="radio"
+            aria-checked="false"
+            aria-label="Neon Green"
+            style="--swatch-bg: #000000; --swatch-fg: #39ff14"
+          >
+            Aa
+          </button>
+          <button
+            type="button"
+            class="preset-swatch"
+            data-preset-id="cyan-black"
+            role="radio"
+            aria-checked="false"
+            aria-label="Electric Cyan"
+            style="--swatch-bg: #000000; --swatch-fg: #00f0ff"
+          >
+            Aa
+          </button>
+          <button
+            type="button"
+            class="preset-swatch"
+            data-preset-id="white-red"
+            role="radio"
+            aria-checked="false"
+            aria-label="Alert Red"
+            style="--swatch-bg: #b80000; --swatch-fg: #ffffff"
+          >
+            Aa
+          </button>
+        </div>
+      </section>
+
+      <section class="composer__section" aria-label="Custom colors and contrast">
+        <div class="color-bar">
+          <label class="color-picker" for="bg-color-input">
+            <span class="color-picker__label">Background</span>
+            <input
+              id="bg-color-input"
+              class="color-picker__input"
+              type="color"
+              value="#000000"
+            />
+          </label>
+
+          <button
+            id="btn-swap-colors"
+            class="btn btn--icon"
+            type="button"
+            aria-label="Swap background and text colors"
+            title="Swap colors"
+          >
+            ⇄
+          </button>
+
+          <label class="color-picker" for="text-color-input">
+            <span class="color-picker__label">Text</span>
+            <input
+              id="text-color-input"
+              class="color-picker__input"
+              type="color"
+              value="#FFE600"
+            />
+          </label>
+
+          <span id="contrast-badge" class="contrast-badge" aria-live="polite">
+            16.1:1 · AAA
+          </span>
+        </div>
+      </section>
+
+      <section class="composer__section" aria-label="Display options">
+        <label class="toggle-row" for="pulse-toggle">
+          <span class="toggle-row__text">
+            <span class="toggle-row__title">Gentle Pulse</span>
+            <span class="toggle-row__hint">Subtle breathing effect in display mode</span>
+          </span>
+          <input id="pulse-toggle" class="toggle-row__input" type="checkbox" />
+        </label>
+      </section>
+    </main>
+
+    <section id="display-view" class="display-view" hidden>
+      <div id="display-stage" class="display-stage">
+        <div id="display-text" class="display-text" aria-live="polite"></div>
+
+        <div
+          id="display-controls"
+          class="display-controls"
+          data-visible="true"
+        >
+          <button id="btn-edit" class="hud-btn" type="button">Edit</button>
+          <button id="btn-rotate" class="hud-btn" type="button">Rotate</button>
+          <button
+            id="btn-display-pulse"
+            class="hud-btn"
+            type="button"
+            aria-pressed="false"
+          >
+            Pulse
+          </button>
+        </div>
+      </div>
+    </section>
+  </body>
+</html>
