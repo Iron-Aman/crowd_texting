@@ -30,6 +30,21 @@
       </button>
     </div>
 
+    <script>
+      if (location.protocol === 'file:') {
+        document.addEventListener('DOMContentLoaded', function () {
+          var b = document.getElementById('update-banner');
+          if (b) {
+            b.querySelector('.update-banner__text').textContent =
+              'Opened via file:// — run a local server (python3 -m http.server 4173) or deploy to Vercel so ES modules & PWA work.';
+            var btn = document.getElementById('btn-update');
+            if (btn) btn.hidden = true;
+            b.hidden = false;
+          }
+        });
+      }
+    </script>
+
     <main id="composer-view" class="composer">
       <header class="composer__header">
         <h1 class="composer__title">CrowdText</h1>
