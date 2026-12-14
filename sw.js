@@ -1,14 +1,18 @@
-const CACHE_VERSION = 'v1.0.1';
+const CACHE_VERSION = 'v1.1.0';
 const CACHE_NAME = 'crowdtext-' + CACHE_VERSION;
 
 const APP_SHELL = [
   './',
+  './app.html',
   './styles.css',
+  './landing.css',
   './manifest.webmanifest',
   './js/app.js',
+  './js/landing.js',
   './js/state.js',
   './js/fitter.js',
   './js/display.js',
+  './assets/concert-crowd.webp',
   './icons/icon.svg',
   './icons/icon-180.png',
   './icons/icon-192.png',
@@ -44,11 +48,20 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
 
   if (request.mode === 'navigate') {
+    const fallbackKey =
+      url.pathname.endsWith('/app') || url.pathname.endsWith('/app.html')
+        ? './app.html'
+        : './';
+
     event.respondWith(
       caches.match(request).then(
         (cached) =>
           (cached && !cached.redirected ? cached : null) ||
-          fetch(request).catch(() => caches.match('./'))
+          fetch(request).catch(() =>
+            caches
+              .match(fallbackKey)
+              .then((fallback) => (fallback && !fallback.redirected ? fallback : null))
+          )
       )
     );
     return;

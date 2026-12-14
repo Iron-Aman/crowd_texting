@@ -2,7 +2,7 @@
   "name": "CrowdText",
   "short_name": "CrowdText",
   "description": "High-contrast fullscreen crowd messaging display",
-  "start_url": "./",
+  "start_url": "./app.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",

@@ -97,6 +97,35 @@ body {
   letter-spacing: -0.02em;
 }
 
+.composer__info-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: var(--radius-md);
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: color 150ms ease, background-color 150ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .composer__info-link:hover {
+    color: var(--text);
+    background: var(--surface);
+  }
+}
+
+.composer__info-link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
 .composer__editor {
   display: flex;
   flex-direction: column;
