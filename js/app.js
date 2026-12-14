@@ -29,7 +29,9 @@ function registerServiceWorker(updateBanner, btnUpdate) {
     return;
   }
 
+  const hadController = Boolean(navigator.serviceWorker.controller);
   let activeRegistration = null;
+  let userRequestedUpdate = false;
   let reloading = false;
 
   function showUpdateBanner() {
@@ -40,6 +42,7 @@ function registerServiceWorker(updateBanner, btnUpdate) {
 
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (reloading) return;
+    if (!hadController && !userRequestedUpdate) return;
     reloading = true;
     window.location.reload();
   });
@@ -47,7 +50,16 @@ function registerServiceWorker(updateBanner, btnUpdate) {
   btnUpdate?.addEventListener('click', () => {
     const waiting = activeRegistration?.waiting;
     if (waiting) {
+      userRequestedUpdate = true;
       waiting.postMessage({ type: 'SKIP_WAITING' });
+    } else if (updateBanner) {
+      updateBanner.hidden = true;
+    }
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') {
+      activeRegistration?.update().catch(() => {});
     }
   });
 
@@ -113,15 +125,14 @@ function initApp() {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.setAttribute('role', 'radio');
-      btn.className = 'preset-btn';
+      btn.className = 'preset-swatch';
       btn.dataset.presetId = preset.id;
       btn.setAttribute('aria-label', preset.name);
+      btn.setAttribute('title', preset.name);
       btn.setAttribute('aria-checked', state.presetId === preset.id ? 'true' : 'false');
-      btn.style.setProperty('--preset-bg', preset.bg);
-      btn.style.setProperty('--preset-fg', preset.fg);
-      btn.style.backgroundColor = preset.bg;
-      btn.style.color = preset.fg;
-      btn.textContent = preset.name;
+      btn.style.setProperty('--swatch-bg', preset.bg);
+      btn.style.setProperty('--swatch-fg', preset.fg);
+      btn.textContent = 'Aa';
 
       btn.addEventListener('click', () => {
         state = saveState({
@@ -219,6 +230,9 @@ function initApp() {
   }
 
   function commitDisplay() {
+    if (mode === 'displaying' || displayController.isActive()) {
+      return true;
+    }
     if (state.message.trim().length === 0) {
       messageInput?.focus();
       return false;
@@ -304,10 +318,7 @@ function initApp() {
   });
 
   btnDisplayPulse?.addEventListener('click', () => {
-    const next = !state.pulseEnabled;
-    state = saveState({ pulseEnabled: next });
-    displayController.setPulse(next);
-    syncUI();
+    displayController.setPulse(!state.pulseEnabled);
   });
 
   renderPresets();

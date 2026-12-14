@@ -55,36 +55,50 @@ function sanitizeState(candidate) {
   };
 }
 
+let memoryState = null;
+let storageFailed = false;
+
 export function loadState() {
   try {
-    if (typeof localStorage === 'undefined') {
-      return { ...DEFAULT_STATE };
+    if (typeof localStorage !== 'undefined') {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        memoryState = sanitizeState(parsed);
+        storageFailed = false;
+        return { ...memoryState };
+      }
+      if (!storageFailed) {
+        memoryState = { ...DEFAULT_STATE };
+        return { ...memoryState };
+      }
     }
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) {
-      return { ...DEFAULT_STATE };
-    }
-    const parsed = JSON.parse(raw);
-    return sanitizeState(parsed);
   } catch {
-    return { ...DEFAULT_STATE };
+    storageFailed = true;
   }
+  if (!memoryState) {
+    memoryState = { ...DEFAULT_STATE };
+  }
+  return { ...memoryState };
 }
 
 export function saveState(partial) {
-  const current = loadState();
+  const current = memoryState ? { ...memoryState } : loadState();
   const next = sanitizeState({
     ...current,
     ...(partial && typeof partial === 'object' ? partial : {}),
   });
+  memoryState = next;
   try {
     if (typeof localStorage !== 'undefined') {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      storageFailed = false;
     }
   } catch {
     // Ignore storage quota or private-mode errors so the UI keeps working.
+    storageFailed = true;
   }
-  return next;
+  return { ...next };
 }
 
 export function clearSavedMessage() {

@@ -1,15 +1,15 @@
-const CACHE_VERSION = 'v1.0.0';
+const CACHE_VERSION = 'v1.0.1';
 const CACHE_NAME = 'crowdtext-' + CACHE_VERSION;
 
 const APP_SHELL = [
   './',
-  './index.html',
   './styles.css',
   './manifest.webmanifest',
   './js/app.js',
   './js/state.js',
   './js/fitter.js',
   './js/display.js',
+  './icons/icon.svg',
   './icons/icon-180.png',
   './icons/icon-192.png',
   './icons/icon-512.png'
@@ -47,8 +47,8 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       caches.match(request).then(
         (cached) =>
-          cached ||
-          fetch(request).catch(() => caches.match('./index.html'))
+          (cached && !cached.redirected ? cached : null) ||
+          fetch(request).catch(() => caches.match('./'))
       )
     );
     return;

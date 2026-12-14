@@ -36,6 +36,7 @@ export function fitText(textEl, containerEl, options = {}) {
 
   const { width: availWidth, height: availHeight } = getContentBoxSize(containerEl);
   if (availWidth <= 0 || availHeight <= 0) {
+    textEl.style.fontSize = '';
     return { fontSize: minFont, clipped: false };
   }
 

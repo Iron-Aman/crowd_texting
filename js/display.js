@@ -13,6 +13,7 @@ export function createDisplayController({
   let orientationLocked = false;
   let manualRotation = null;
   let wakeLockSentinel = null;
+  let wakeLockPending = false;
   let controlsTimer = null;
   let controlsVisible = true;
   let rafId = null;
@@ -74,14 +75,15 @@ export function createDisplayController({
   }
 
   async function acquireWakeLock() {
-    if (!active) return;
+    if (!active || wakeLockPending) return;
     if (typeof document !== 'undefined' && document.visibilityState !== 'visible') return;
     if (typeof navigator === 'undefined' || !navigator.wakeLock?.request) return;
     if (wakeLockSentinel && !wakeLockSentinel.released) return;
 
+    wakeLockPending = true;
     try {
       const sentinel = await navigator.wakeLock.request('screen');
-      if (!active) {
+      if (!active || (typeof document !== 'undefined' && document.visibilityState !== 'visible')) {
         sentinel.release().catch(() => {});
         return;
       }
@@ -93,6 +95,8 @@ export function createDisplayController({
       });
     } catch {
       // Wake Lock can fail due to battery saver or unsupported browser; fail silently.
+    } finally {
+      wakeLockPending = false;
     }
   }
 
@@ -107,16 +111,34 @@ export function createDisplayController({
     }
   }
 
-  function tryFullscreenAndOrientationLock() {
+  function getFullscreenElement() {
+    return document.fullscreenElement || document.webkitFullscreenElement || null;
+  }
+
+  function exitFullscreenIfActive() {
+    if (!getFullscreenElement()) return;
+    const exitFs = document.exitFullscreen || document.webkitExitFullscreen;
+    if (typeof exitFs === 'function') {
+      try {
+        Promise.resolve(exitFs.call(document)).catch(() => {});
+      } catch {
+        // Ignore fullscreen exit errors.
+      }
+    }
+  }
+
+  async function tryFullscreenAndOrientationLock() {
     const fsTarget = document.documentElement;
     try {
       const requestFs = fsTarget?.requestFullscreen || fsTarget?.webkitRequestFullscreen;
-      if (typeof requestFs === 'function' && !document.fullscreenElement) {
-        Promise.resolve(requestFs.call(fsTarget)).catch(() => {});
+      if (typeof requestFs === 'function' && !getFullscreenElement()) {
+        await Promise.resolve(requestFs.call(fsTarget));
       }
     } catch {
       // Fullscreen may be blocked or unsupported.
     }
+
+    if (!active) return;
 
     if (
       typeof screen !== 'undefined' &&
@@ -124,23 +146,18 @@ export function createDisplayController({
       typeof screen.orientation.lock === 'function'
     ) {
       try {
-        Promise.resolve(screen.orientation.lock('landscape'))
-          .then(() => {
-            if (!active) return;
-            orientationLocked = true;
-            if (manualRotation === null) {
-              stageEl.classList.remove('is-rotated');
-            }
-            scheduleRefit();
-          })
-          .catch(() => {
-            if (!active) return;
-            orientationLocked = false;
-            applyAutoRotation();
-            scheduleRefit();
-          });
+        await Promise.resolve(screen.orientation.lock('landscape'));
+        if (!active) return;
+        orientationLocked = true;
+        if (manualRotation === null) {
+          stageEl.classList.remove('is-rotated');
+        }
+        scheduleRefit();
       } catch {
+        if (!active) return;
         orientationLocked = false;
+        applyAutoRotation();
+        scheduleRefit();
       }
     }
   }
@@ -160,6 +177,10 @@ export function createDisplayController({
 
   function handleFullscreenChange() {
     if (!active) return;
+    if (!getFullscreenElement()) {
+      orientationLocked = false;
+    }
+    applyAutoRotation();
     scheduleRefit();
   }
 
@@ -188,7 +209,11 @@ export function createDisplayController({
   function attachListeners() {
     window.addEventListener('resize', handleResize);
     window.addEventListener('orientationchange', handleOrientationChange);
+    if (typeof screen !== 'undefined') {
+      screen.orientation?.addEventListener?.('change', handleOrientationChange);
+    }
     document.addEventListener('fullscreenchange', handleFullscreenChange);
+    document.addEventListener('webkitfullscreenchange', handleFullscreenChange);
     document.addEventListener('visibilitychange', handleVisibilityChange);
     document.addEventListener('keydown', handleKeyDown);
     stageEl?.addEventListener('click', handleStageClick);
@@ -197,7 +222,11 @@ export function createDisplayController({
   function detachListeners() {
     window.removeEventListener('resize', handleResize);
     window.removeEventListener('orientationchange', handleOrientationChange);
+    if (typeof screen !== 'undefined') {
+      screen.orientation?.removeEventListener?.('change', handleOrientationChange);
+    }
     document.removeEventListener('fullscreenchange', handleFullscreenChange);
+    document.removeEventListener('webkitfullscreenchange', handleFullscreenChange);
     document.removeEventListener('visibilitychange', handleVisibilityChange);
     document.removeEventListener('keydown', handleKeyDown);
     stageEl?.removeEventListener('click', handleStageClick);
@@ -207,6 +236,10 @@ export function createDisplayController({
     if (!stageEl) return;
     stageEl.style.setProperty('--display-bg', bgColor);
     stageEl.style.setProperty('--display-fg', textColor);
+    if (typeof document !== 'undefined' && document.body) {
+      document.body.style.setProperty('--display-bg', bgColor);
+      document.body.style.setProperty('--display-fg', textColor);
+    }
   }
 
   function setPulse(enabled) {
@@ -275,13 +308,15 @@ export function createDisplayController({
     orientationLocked = false;
     manualRotation = null;
 
-    if (document.fullscreenElement && typeof document.exitFullscreen === 'function') {
-      document.exitFullscreen().catch(() => {});
-    }
+    exitFullscreenIfActive();
 
     stageEl?.classList.remove('is-rotated');
     textEl?.classList.remove('is-pulsing');
-    document.body.classList.remove('is-displaying');
+    if (typeof document !== 'undefined' && document.body) {
+      document.body.classList.remove('is-displaying');
+      document.body.style.removeProperty('--display-bg');
+      document.body.style.removeProperty('--display-fg');
+    }
 
     if (typeof onExit === 'function') {
       onExit();
