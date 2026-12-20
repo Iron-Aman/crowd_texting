@@ -267,6 +267,15 @@ function initApp() {
     }
   });
 
+  messageInput?.addEventListener('keydown', (event) => {
+    if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') {
+      if (state.message.trim().length > 0) {
+        event.preventDefault();
+        commitDisplay();
+      }
+    }
+  });
+
   btnClear?.addEventListener('click', () => {
     clearDraft();
   });

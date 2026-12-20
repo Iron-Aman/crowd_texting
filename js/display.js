@@ -232,6 +232,14 @@ export function createDisplayController({
     stageEl?.removeEventListener('click', handleStageClick);
   }
 
+  function syncThemeColor(color) {
+    if (typeof document === 'undefined') return;
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta && color) {
+      meta.setAttribute('content', color);
+    }
+  }
+
   function updateColors(bgColor, textColor) {
     if (!stageEl) return;
     stageEl.style.setProperty('--display-bg', bgColor);
@@ -239,6 +247,9 @@ export function createDisplayController({
     if (typeof document !== 'undefined' && document.body) {
       document.body.style.setProperty('--display-bg', bgColor);
       document.body.style.setProperty('--display-fg', textColor);
+    }
+    if (active) {
+      syncThemeColor(bgColor);
     }
   }
 
@@ -277,6 +288,9 @@ export function createDisplayController({
     setPulse(Boolean(pulseEnabled));
 
     document.body.classList.add('is-displaying');
+    if (bgColor) {
+      syncThemeColor(bgColor);
+    }
     applyAutoRotation();
     attachListeners();
     setControlsVisible(true);
@@ -317,6 +331,7 @@ export function createDisplayController({
       document.body.style.removeProperty('--display-bg');
       document.body.style.removeProperty('--display-fg');
     }
+    syncThemeColor('#0B0B0F');
 
     if (typeof onExit === 'function') {
       onExit();

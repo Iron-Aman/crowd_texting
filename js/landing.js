@@ -3,10 +3,10 @@ import { fitText } from './fitter.js';
 
 function formatContrast(ratio) {
   const fixed = ratio.toFixed(1);
-  if (ratio >= 7) return `${fixed}:1 AAA`;
-  if (ratio >= 4.5) return `${fixed}:1 AA`;
-  if (ratio >= 3) return `${fixed}:1 AA Large`;
-  return `${fixed}:1 Low`;
+  if (ratio >= 7) return { text: `${fixed}:1 · AAA`, level: 'aaa' };
+  if (ratio >= 4.5) return { text: `${fixed}:1 · AA`, level: 'aa' };
+  if (ratio >= 3) return { text: `${fixed}:1 · AA Large`, level: 'aa-large' };
+  return { text: `${fixed}:1 · Low contrast`, level: 'low' };
 }
 
 function findMatchingPresetId(bgColor, textColor) {
@@ -22,13 +22,16 @@ function initLanding() {
   const screen = document.getElementById('billboard-screen');
   const textEl = document.getElementById('billboard-text');
   const input = document.getElementById('billboard-input');
+  const clearBtn = document.getElementById('billboard-clear');
   const phraseButtons = document.querySelectorAll('.preset-phrase');
   const presetList = document.getElementById('hero-preset-list');
   const bgPicker = document.getElementById('hero-bg-color');
   const textPicker = document.getElementById('hero-text-color');
+  const swapBtn = document.getElementById('hero-swap-colors');
   const pulseBtn = document.getElementById('hero-pulse-btn');
   const contrastReadout = document.getElementById('hero-contrast');
   const launchLinks = document.querySelectorAll('.js-launch-app');
+  const installBtn = document.getElementById('btn-pwa-install');
 
   if (!screen || !textEl || !input) return;
 
@@ -41,6 +44,7 @@ function initLanding() {
   };
 
   let hasCustomized = false;
+  let deferredInstallPrompt = null;
   const swatchButtons = new Map();
 
   function renderSwatches() {
@@ -55,6 +59,7 @@ function initLanding() {
       btn.dataset.presetId = preset.id;
       btn.setAttribute('role', 'radio');
       btn.setAttribute('aria-label', preset.name);
+      btn.setAttribute('title', preset.name);
       btn.setAttribute('aria-checked', String(state.presetId === preset.id));
       btn.style.setProperty('--swatch-bg', preset.bg);
       btn.style.setProperty('--swatch-fg', preset.fg);
@@ -79,6 +84,12 @@ function initLanding() {
     fitText(textEl, screen, { minFont: 16 });
   }
 
+  function syncClearButton() {
+    if (clearBtn) {
+      clearBtn.hidden = input.value.length === 0;
+    }
+  }
+
   function syncPhraseButtons() {
     phraseButtons.forEach((btn) => {
       btn.setAttribute('aria-pressed', String(btn.dataset.text === state.message));
@@ -97,7 +108,9 @@ function initLanding() {
 
     if (contrastReadout) {
       const ratio = getContrastRatio(state.bgColor, state.textColor);
-      contrastReadout.textContent = formatContrast(ratio);
+      const { text, level } = formatContrast(ratio);
+      contrastReadout.textContent = text;
+      contrastReadout.dataset.contrastLevel = level;
     }
   }
 
@@ -115,8 +128,19 @@ function initLanding() {
   input.addEventListener('input', () => {
     hasCustomized = true;
     state.message = input.value;
+    syncClearButton();
     syncPhraseButtons();
     refit();
+  });
+
+  clearBtn?.addEventListener('click', () => {
+    hasCustomized = true;
+    state.message = '';
+    input.value = '';
+    syncClearButton();
+    syncPhraseButtons();
+    refit();
+    input.focus();
   });
 
   phraseButtons.forEach((btn) => {
@@ -124,6 +148,7 @@ function initLanding() {
       hasCustomized = true;
       state.message = btn.dataset.text || '';
       input.value = state.message;
+      syncClearButton();
       syncPhraseButtons();
       refit();
     });
@@ -139,6 +164,15 @@ function initLanding() {
   textPicker?.addEventListener('input', () => {
     hasCustomized = true;
     state.textColor = textPicker.value.toUpperCase();
+    state.presetId = findMatchingPresetId(state.bgColor, state.textColor);
+    syncColors();
+  });
+
+  swapBtn?.addEventListener('click', () => {
+    hasCustomized = true;
+    const prevBg = state.bgColor;
+    state.bgColor = state.textColor;
+    state.textColor = prevBg;
     state.presetId = findMatchingPresetId(state.bgColor, state.textColor);
     syncColors();
   });
@@ -162,6 +196,29 @@ function initLanding() {
     });
   });
 
+  if (installBtn) {
+    window.addEventListener('beforeinstallprompt', (event) => {
+      event.preventDefault();
+      deferredInstallPrompt = event;
+      installBtn.hidden = false;
+    });
+
+    installBtn.addEventListener('click', async () => {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      try {
+        const result = await deferredInstallPrompt.userChoice;
+        if (result?.outcome === 'accepted') {
+          installBtn.hidden = true;
+        }
+      } catch {
+        // Ignore prompt errors.
+      } finally {
+        deferredInstallPrompt = null;
+      }
+    });
+  }
+
   if (typeof ResizeObserver === 'function') {
     const ro = new ResizeObserver(() => refit());
     ro.observe(screen);
@@ -170,6 +227,7 @@ function initLanding() {
   }
 
   renderSwatches();
+  syncClearButton();
   syncPhraseButtons();
   syncColors();
   syncPulse();

@@ -21,24 +21,25 @@
     <title>CrowdText: A pocket billboard for loud rooms</title>
     <meta
       name="description"
-      content="Turn your phone into a high-contrast, full-screen billboard for concerts and loud rooms. Automatically scales your message to fill the screen and works offline."
+      content="Turn your phone into a fullscreen sign. No downloads. No accounts. Works offline after setup."
     />
     <link rel="canonical" href="https://crowdtext.app/" />
     <meta name="theme-color" content="#0B0B0F" />
     <meta property="og:title" content="CrowdText: A pocket billboard for loud rooms" />
     <meta
       property="og:description"
-      content="Turn your phone into a high-contrast, full-screen billboard for concerts and loud rooms. Works offline with no account."
+      content="Turn your phone into a fullscreen sign. No downloads. No accounts. Works offline after setup."
     />
     <meta property="og:type" content="website" />
-    <meta property="og:image" content="./assets/og-cover.jpg" />
+    <meta property="og:url" content="https://crowdtext.app/" />
+    <meta property="og:image" content="https://crowdtext.app/assets/og-cover.jpg" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="CrowdText: A pocket billboard for loud rooms" />
     <meta
       name="twitter:description"
-      content="Turn your phone into a high-contrast, full-screen billboard for concerts and loud rooms. Works offline with no account."
+      content="Turn your phone into a fullscreen sign. No downloads. No accounts. Works offline after setup."
     />
-    <meta name="twitter:image" content="./assets/og-cover.jpg" />
+    <meta name="twitter:image" content="https://crowdtext.app/assets/og-cover.jpg" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta
       name="apple-mobile-web-app-status-bar-style"
@@ -68,13 +69,29 @@
   <body>
     <header class="topbar">
       <div class="container topbar__inner">
-        <a class="wordmark" href="./">CrowdText</a>
-        <div class="topbar__actions">
+        <a class="wordmark" href="./">
+          <svg
+            class="brand-mark"
+            width="22"
+            height="22"
+            viewBox="0 0 512 512"
+            aria-hidden="true"
+          >
+            <path
+              d="M96 112h320a32 32 0 0 1 32 32v192a32 32 0 0 1-32 32H216l-88 64v-64H96a32 32 0 0 1-32-32V144a32 32 0 0 1 32-32z"
+              fill="#FFE600"
+            />
+            <rect x="128" y="176" width="256" height="36" rx="18" fill="#0B0B0F" />
+            <rect x="128" y="244" width="184" height="36" rx="18" fill="#0B0B0F" />
+          </svg>
+          <span>CrowdText</span>
+        </a>
+        <nav class="topbar__actions" aria-label="Primary">
           <a class="nav-link" href="#how-it-works">How it works</a>
           <a class="nav-link" href="#origin">Origin</a>
           <a class="nav-link" href="#install">Install</a>
-          <a class="btn-launch js-launch-app" href="./app.html">Launch CrowdText</a>
-        </div>
+          <a class="btn-nav-launch js-launch-app" href="./app.html">Open app</a>
+        </nav>
       </div>
     </header>
 
@@ -85,7 +102,7 @@
             <div class="hero__copy">
               <h1 id="hero-title" class="hero__title">A pocket billboard for loud rooms.</h1>
               <p class="hero__lede">
-                Type a message, pick your contrast, and hold up your phone.
+                Turn your phone into a fullscreen sign. No downloads. No accounts. Works offline after setup.
               </p>
             </div>
             <div class="hero__cta">
@@ -104,21 +121,57 @@
 
             <div class="unit-controls">
               <div class="unit-input-row">
-                <label class="sr-only" for="billboard-input">Message to preview</label>
-                <input
-                  id="billboard-input"
-                  class="billboard-input"
-                  type="text"
-                  value="MEET BY LEFT SPEAKER"
-                  placeholder="Type your message…"
-                  autocomplete="off"
-                  spellcheck="true"
-                  enterkeyhint="done"
-                />
+                <div class="input-field-wrap">
+                  <label class="sr-only" for="billboard-input">Message to preview</label>
+                  <input
+                    id="billboard-input"
+                    class="billboard-input"
+                    type="text"
+                    value="MEET BY LEFT SPEAKER"
+                    placeholder="Type your message…"
+                    autocomplete="off"
+                    spellcheck="true"
+                    enterkeyhint="done"
+                  />
+                  <button
+                    type="button"
+                    id="billboard-clear"
+                    class="input-clear-btn"
+                    aria-label="Clear message"
+                    title="Clear message"
+                  >
+                    <svg
+                      width="16"
+                      height="16"
+                      viewBox="0 0 16 16"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.75"
+                      stroke-linecap="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M4 4l8 8M12 4l-8 8" />
+                    </svg>
+                  </button>
+                </div>
+
+                <button
+                  type="button"
+                  class="key-btn pulse-btn"
+                  id="hero-pulse-btn"
+                  aria-pressed="false"
+                >
+                  <span class="pulse-dot" aria-hidden="true"></span>
+                  <span>Gentle Pulse</span>
+                </button>
               </div>
 
               <div class="unit-toolbar">
-                <div class="key-group" role="group" aria-label="Quick message presets">
+                <div
+                  class="key-group unit-phrases"
+                  role="group"
+                  aria-label="Quick message presets"
+                >
                   <button
                     type="button"
                     class="key-btn preset-phrase"
@@ -152,15 +205,6 @@
                     Meet by left speaker
                   </button>
                 </div>
-
-                <button
-                  type="button"
-                  class="key-btn"
-                  id="hero-pulse-btn"
-                  aria-pressed="false"
-                >
-                  Gentle Pulse
-                </button>
               </div>
 
               <div class="unit-color-row">
@@ -176,12 +220,38 @@
                     <span>Background</span>
                     <input id="hero-bg-color" type="color" value="#000000" />
                   </label>
+                  <button
+                    type="button"
+                    id="hero-swap-colors"
+                    class="picker-swap-btn"
+                    aria-label="Swap background and text colors"
+                    title="Swap colors"
+                  >
+                    <svg
+                      width="16"
+                      height="16"
+                      viewBox="0 0 16 16"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.75"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M2 5h12M11 2l3 3-3 3M14 11H2M5 8l-3 3 3 3" />
+                    </svg>
+                  </button>
                   <label class="picker-chip" for="hero-text-color">
                     <span>Text</span>
                     <input id="hero-text-color" type="color" value="#FFE600" />
                   </label>
-                  <span id="hero-contrast" class="contrast-readout" aria-live="polite">
-                    16.1:1 AAA
+                  <span
+                    id="hero-contrast"
+                    class="contrast-readout"
+                    data-contrast-level="aaa"
+                    aria-live="polite"
+                  >
+                    16.6:1 · AAA
                   </span>
                 </div>
               </div>
@@ -199,18 +269,46 @@
 
           <div class="feature-grid">
             <div class="feature-item">
+              <div class="feature-cue" aria-hidden="true">
+                <span class="cue-fit-frame">
+                  <span class="cue-fit-letters">Aa</span>
+                </span>
+              </div>
               <h3>Automatic sizing</h3>
               <p>
                 Automatically scales your message to fill the screen, whether you type two words or several lines.
               </p>
             </div>
             <div class="feature-item">
+              <div class="feature-cue" aria-hidden="true">
+                <span class="cue-contrast-pill">
+                  <span class="cue-contrast-sample">Aa</span>
+                  <span class="cue-contrast-ratio">16.6:1</span>
+                </span>
+              </div>
               <h3>High-contrast colors</h3>
               <p>
                 Choose tested presets or custom background and text colors with live contrast feedback.
               </p>
             </div>
             <div class="feature-item">
+              <div class="feature-cue" aria-hidden="true">
+                <span class="cue-rotate-badge">
+                  <svg
+                    width="24"
+                    height="24"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.75"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <rect x="3" y="6" width="18" height="12" rx="2.5" />
+                    <path d="M8 12h8" />
+                  </svg>
+                </span>
+              </div>
               <h3>Landscape and awake</h3>
               <p>
                 Rotate to landscape in one tap, keep your screen awake while held up, and toggle a gentle pulse when needed.
@@ -237,8 +335,8 @@
               <img
                 src="./assets/concert-crowd.webp"
                 alt="Hand holding up a phone in a concert crowd displaying MEET BY LEFT SPEAKER in bright yellow on black"
-                width="1600"
-                height="900"
+                width="1408"
+                height="792"
                 loading="lazy"
               />
               <figcaption>
@@ -251,24 +349,75 @@
 
       <section class="section" id="install" aria-labelledby="install-title">
         <div class="container">
-          <h2 id="install-title" class="section-title">Works offline on your home screen</h2>
-          <p class="section-lede">
-            No account or app store needed. Install CrowdText once and it opens straight into the editor, even in airplane mode.
-          </p>
+          <div class="install-header">
+            <div>
+              <h2 id="install-title" class="section-title">Works offline on your home screen</h2>
+              <p class="section-lede">
+                No account or app store needed. Install CrowdText once and it opens straight into the editor, even in airplane mode.
+              </p>
+            </div>
+            <button type="button" id="btn-pwa-install" class="btn-outline" hidden>
+              Install CrowdText
+            </button>
+          </div>
 
           <div class="install-grid">
             <div class="install-box">
-              <h3>iOS Safari</h3>
-              <p>
-                Tap the Share button in Safari, then choose Add to Home Screen.
-              </p>
+              <div class="install-box__head">
+                <svg
+                  class="install-icon"
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.75"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M12 3v12M8 7l4-4 4 4" />
+                  <path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" />
+                </svg>
+                <h3>iOS Safari</h3>
+              </div>
+              <ol class="install-steps">
+                <li>Tap the <strong>Share</strong> button in Safari.</li>
+                <li>Choose <strong>Add to Home Screen</strong>.</li>
+              </ol>
             </div>
             <div class="install-box">
-              <h3>Android Chrome</h3>
-              <p>
-                Open the browser menu and tap Install app or Add to Home screen.
-              </p>
+              <div class="install-box__head">
+                <svg
+                  class="install-icon"
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.75"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M12 3v11M8 10l4 4 4-4" />
+                  <path d="M5 18h14" />
+                </svg>
+                <h3>Android Chrome</h3>
+              </div>
+              <ol class="install-steps">
+                <li>Open the browser menu.</li>
+                <li>Tap <strong>Install app</strong> or <strong>Add to Home screen</strong>.</li>
+              </ol>
             </div>
+          </div>
+
+          <div class="install-cta-band">
+            <div class="install-cta-band__copy">
+              <strong>Ready to try it?</strong>
+              <span>Open the full-screen editor and test it on your phone.</span>
+            </div>
+            <a class="btn-launch js-launch-app" href="./app.html">Launch CrowdText</a>
           </div>
         </div>
       </section>
