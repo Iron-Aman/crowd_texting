@@ -331,7 +331,7 @@ export function createDisplayController({
       document.body.style.removeProperty('--display-bg');
       document.body.style.removeProperty('--display-fg');
     }
-    syncThemeColor('#0B0B0F');
+    syncThemeColor(getComputedStyle(document.documentElement).getPropertyValue('--bg').trim());
 
     if (typeof onExit === 'function') {
       onExit();

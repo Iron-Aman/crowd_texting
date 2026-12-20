@@ -49,6 +49,8 @@
     <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="stylesheet" href="./landing.css" />
+    <link rel="stylesheet" href="./theme.css" />
+    <script src="./js/theme.js"></script>
     <script type="module" src="./js/landing.js"></script>
     <script type="application/ld+json">
       {
@@ -90,7 +92,16 @@
           <a class="nav-link" href="#how-it-works">How it works</a>
           <a class="nav-link" href="#origin">Origin</a>
           <a class="nav-link" href="#install">Install</a>
-          <a class="btn-nav-launch js-launch-app" href="./app.html">Open app</a>
+          <button type="button" class="theme-toggle" aria-label="Switch to light mode">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+              <g class="sun">
+                <circle cx="12" cy="12" r="4"/>
+                <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4L19 5"/>
+              </g>
+              <path class="moon" d="M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z"/>
+            </svg>
+          </button>
+          <a class="btn-nav-launch" href="./app.html">Open app</a>
         </nav>
       </div>
     </header>
@@ -106,7 +117,7 @@
               </p>
             </div>
             <div class="hero__cta">
-              <a class="btn-launch btn-launch--lg js-launch-app" href="./app.html">
+              <a class="btn-launch btn-launch--lg" href="./app.html">
                 Open editor <span aria-hidden="true">↗</span>
               </a>
             </div>
@@ -114,148 +125,13 @@
 
           <div class="billboard-unit">
             <div class="billboard-screen" id="billboard-screen">
-              <div id="billboard-text" class="billboard-text" aria-live="polite">
-                MEET BY LEFT SPEAKER
-              </div>
+              <span class="billboard-text">Meet by Exit 1</span>
             </div>
-
-            <div class="unit-controls">
-              <div class="unit-input-row">
-                <div class="input-field-wrap">
-                  <label class="sr-only" for="billboard-input">Message to preview</label>
-                  <input
-                    id="billboard-input"
-                    class="billboard-input"
-                    type="text"
-                    value="MEET BY LEFT SPEAKER"
-                    placeholder="Type your message…"
-                    autocomplete="off"
-                    spellcheck="true"
-                    enterkeyhint="done"
-                  />
-                  <button
-                    type="button"
-                    id="billboard-clear"
-                    class="input-clear-btn"
-                    aria-label="Clear message"
-                    title="Clear message"
-                  >
-                    <svg
-                      width="16"
-                      height="16"
-                      viewBox="0 0 16 16"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="1.75"
-                      stroke-linecap="round"
-                      aria-hidden="true"
-                    >
-                      <path d="M4 4l8 8M12 4l-8 8" />
-                    </svg>
-                  </button>
-                </div>
-
-                <button
-                  type="button"
-                  class="key-btn pulse-btn"
-                  id="hero-pulse-btn"
-                  aria-pressed="false"
-                >
-                  <span class="pulse-dot" aria-hidden="true"></span>
-                  <span>Gentle Pulse</span>
-                </button>
-              </div>
-
-              <div class="unit-toolbar">
-                <div
-                  class="key-group unit-phrases"
-                  role="group"
-                  aria-label="Quick message presets"
-                >
-                  <button
-                    type="button"
-                    class="key-btn preset-phrase"
-                    data-text="OVER HERE!"
-                    aria-pressed="false"
-                  >
-                    Over here!
-                  </button>
-                  <button
-                    type="button"
-                    class="key-btn preset-phrase"
-                    data-text="MEET AT THE EXIT"
-                    aria-pressed="false"
-                  >
-                    Meet at the exit
-                  </button>
-                  <button
-                    type="button"
-                    class="key-btn preset-phrase"
-                    data-text="CAN YOU SEE ME?"
-                    aria-pressed="false"
-                  >
-                    Can you see me?
-                  </button>
-                  <button
-                    type="button"
-                    class="key-btn preset-phrase"
-                    data-text="MEET BY LEFT SPEAKER"
-                    aria-pressed="true"
-                  >
-                    Meet by left speaker
-                  </button>
-                </div>
-              </div>
-
-              <div class="unit-color-row">
-                <div
-                  id="hero-preset-list"
-                  class="preset-swatches"
-                  role="radiogroup"
-                  aria-label="High-contrast color presets"
-                ></div>
-
-                <div class="custom-pickers">
-                  <label class="picker-chip" for="hero-bg-color">
-                    <span>Background</span>
-                    <input id="hero-bg-color" type="color" value="#000000" />
-                  </label>
-                  <button
-                    type="button"
-                    id="hero-swap-colors"
-                    class="picker-swap-btn"
-                    aria-label="Swap background and text colors"
-                    title="Swap colors"
-                  >
-                    <svg
-                      width="16"
-                      height="16"
-                      viewBox="0 0 16 16"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="1.75"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      aria-hidden="true"
-                    >
-                      <path d="M2 5h12M11 2l3 3-3 3M14 11H2M5 8l-3 3 3 3" />
-                    </svg>
-                  </button>
-                  <label class="picker-chip" for="hero-text-color">
-                    <span>Text</span>
-                    <input id="hero-text-color" type="color" value="#FFE600" />
-                  </label>
-                  <span
-                    id="hero-contrast"
-                    class="contrast-readout"
-                    data-contrast-level="aaa"
-                    aria-live="polite"
-                  >
-                    16.6:1 · AAA
-                  </span>
-                </div>
-              </div>
-            </div>
+            <button type="button" class="key-btn pulse-btn" id="hero-pulse-btn"
+              aria-pressed="false" aria-controls="billboard-screen">
+              <span class="pulse-dot" aria-hidden="true"></span>
+              Gentle Pulse
+            </button>
           </div>
         </div>
       </section>
@@ -417,7 +293,7 @@
               <strong>Ready to try it?</strong>
               <span>Open the full-screen editor and test it on your phone.</span>
             </div>
-            <a class="btn-launch js-launch-app" href="./app.html">Launch CrowdText</a>
+            <a class="btn-launch" href="./app.html">Launch CrowdText</a>
           </div>
         </div>
       </section>
@@ -426,7 +302,7 @@
     <footer class="site-footer">
       <div class="container site-footer__inner">
         <span>CrowdText: Offline full-screen message display</span>
-        <a class="js-launch-app" href="./app.html">Open editor</a>
+        <a href="./app.html">Open editor</a>
       </div>
     </footer>
   </body>

@@ -1,10 +1,12 @@
-const CACHE_VERSION = 'v1.3.0';
+const CACHE_VERSION = 'v1.4.0';
 const CACHE_NAME = 'crowdtext-' + CACHE_VERSION;
 
 const APP_SHELL = [
   './',
   './app.html',
   './styles.css',
+  './theme.css',
+  './js/theme.js',
   './landing.css',
   './manifest.webmanifest',
   './js/app.js',
