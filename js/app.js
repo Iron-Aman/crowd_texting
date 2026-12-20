@@ -160,6 +160,13 @@ function initApp() {
   }
 
   function syncUI() {
+    if (messageInput) {
+      // Keep low-contrast color experiments readable while editing.
+      const readable = getContrastRatio(state.bgColor, state.textColor) >= 4.5;
+      messageInput.style.backgroundColor = readable ? state.bgColor : '';
+      messageInput.style.color = readable ? state.textColor : '';
+      messageInput.style.caretColor = 'currentColor';
+    }
     if (messageInput && messageInput.value !== state.message) {
       messageInput.value = state.message;
     }
