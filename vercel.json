@@ -1,4 +1,6 @@
 {
+  "buildCommand": "mkdir -p dist && cp -R index.html app.html *.css js assets icons manifest.webmanifest sw.js robots.txt sitemap.xml dist/ && sed -i \"s|https://crowdtext.app|https://crowdtext.vercel.app|g\" dist/index.html dist/sitemap.xml dist/robots.txt",
+  "outputDirectory": "dist",
   "rewrites": [
     {
       "source": "/app",
