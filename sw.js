@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'v1.4.0';
+const CACHE_VERSION = 'v1.4.1';
 const CACHE_NAME = 'crowdtext-' + CACHE_VERSION;
 
 const APP_SHELL = [
@@ -7,10 +7,10 @@ const APP_SHELL = [
   './styles.css',
   './theme.css',
   './js/theme.js',
-  './landing.css',
+  './landing.css?v=1.4.1',
   './manifest.webmanifest',
   './js/app.js',
-  './js/landing.js',
+  './js/landing.js?v=1.4.1',
   './js/state.js',
   './js/fitter.js',
   './js/display.js',

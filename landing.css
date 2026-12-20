@@ -744,7 +744,15 @@ button, a {
     scroll-behavior: auto;
   }
 
-  .billboard-screen.is-pulsing .billboard-text,
+  /* The user explicitly enabled Pulse. Keep the sign still and fade only. */
+  @keyframes billboard-fade {
+    50% { opacity: 0.65; }
+  }
+
+  .billboard-screen.is-pulsing .billboard-text {
+    animation-name: billboard-fade;
+  }
+
   .pulse-btn[aria-pressed="true"] .pulse-dot {
     animation: none;
   }
